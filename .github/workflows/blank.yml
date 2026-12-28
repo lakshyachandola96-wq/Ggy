@@ -1,0 +1,32 @@
+name: Build JAR
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Extract source (skip the old build output)
+        run: unzip -q *.zip -x '*/build/*' -d work
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        working-directory: work/Orchard V1.8.9-SourcedByLorex
+        run: sh gradlew build --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: orchard-jar
+          path: work/Orchard V1.8.9-SourcedByLorex/build/libs/*.jar
+          if-no-files-found: error
